@@ -1,0 +1,46 @@
+local player = game.Players.LocalPlayer
+local char = player.Character or player.CharacterAdded:Wait()
+local hrp = char:WaitForChild("HumanoidRootPart")
+local TweenService = game.TweenService
+
+local savedPos = nil
+
+-- Parts
+local savePart = workspace:WaitForChild("SavePart")
+local tweenPart = workspace:WaitForChild("TweenPart")
+
+-- Save position
+savePart.Touched:Connect(function(hit)
+    if hit.Parent == char then
+        savedPos = hrp.Position
+    end
+end)
+
+-- Tween to saved position
+tweenPart.Touched:Connect(function(hit)
+    if hit.Parent == char and savedPos then
+        local tween = TweenService:Create(
+            hrp,
+            TweenInfo.new(2, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+            {CFrame = CFrame.new(savedPos + Vector3.new(0,3,0))}
+        )
+        tween:Play()
+    end
+end)
+
+-- GUI Button
+local gui = Instance.new("ScreenGui", player.PlayerGui)
+local btn = Instance.new("TextButton", gui)
+
+btn.Text = "Teleport to Base"
+btn.Size = UDim2.new(0, 160, 0, 40)
+btn.Position = UDim2.new(0.5, -80, 0.8, 0)
+btn.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+btn.TextColor3 = Color3.fromRGB(255, 255, 255)
+btn.BorderSizePixel = 2
+
+btn.MouseButton1Click:Connect(function()
+    if savedPos then
+        hrp.CFrame = CFrame.new(savedPos + Vector3.new(0,3,0))
+    end
+end)
